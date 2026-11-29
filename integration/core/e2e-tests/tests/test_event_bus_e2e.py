@@ -25,7 +25,6 @@ async def test_user_created_acl_policy_and_payment_upgrades_tenant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(api_config.settings, "database_url", db_async_url)
-    monkeypatch.setattr(api_config.settings, "azure_service_bus_connection_string", None)
 
     ta = uuid.uuid4()
     ra = uuid.uuid4()
