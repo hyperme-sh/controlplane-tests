@@ -8,7 +8,6 @@ import pytest_asyncio
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.postgres import PostgresContainer
-from testcontainers.redis import RedisContainer
 
 from spanopticon_tests.fixtures.postgres import (
     MigrationTemplates,
@@ -161,19 +160,6 @@ def migration_db(request: pytest.FixtureRequest, migration_database) -> str:
     """
     marker = request.node.get_closest_marker("migration_start")
     return migration_database(marker.args[0] if marker else None)
-
-
-@pytest.fixture(scope="session")
-def redis_container(require_docker: None):
-    with RedisContainer("redis:7-alpine") as r:
-        yield r
-
-
-@pytest.fixture(scope="session")
-def redis_url(redis_container: RedisContainer) -> str:
-    host = redis_container.get_container_host_ip()
-    port = redis_container.get_exposed_port(6379)
-    return f"redis://{host}:{port}/0"
 
 
 def pytest_configure(config):

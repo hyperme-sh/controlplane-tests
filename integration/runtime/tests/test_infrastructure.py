@@ -3,7 +3,6 @@ from __future__ import annotations
 import uuid
 
 import pytest
-import redis.asyncio as aioredis
 from sqlalchemy import text
 
 pytestmark = pytest.mark.integration
@@ -23,15 +22,6 @@ async def test_rls_session_sets_guc(rls_session):
     val = res.scalar_one()
     assert val
     uuid.UUID(val)
-
-
-@pytest.mark.asyncio
-async def test_redis_ping(redis_url: str):
-    client = aioredis.from_url(redis_url)
-    try:
-        assert await client.ping()
-    finally:
-        await client.aclose()
 
 
 @pytest.mark.asyncio

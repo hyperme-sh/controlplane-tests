@@ -34,7 +34,7 @@ def require_docker() -> None:
 
 @pytest.fixture(scope="session")
 def postgres_container(require_docker: None):
-    with PostgresContainer("postgres:16-alpine@sha256:20edbde7749f822887a1a022ad526fde0a47d6b2be9a8364433605cf65099416", driver="psycopg") as pg:
+    with PostgresContainer("postgres:16.16-alpine3.24", driver="psycopg") as pg:
         yield pg
 
 
@@ -100,10 +100,3 @@ async def rls_session(async_engine):
             {"tid": str(uuid.uuid4())},
         )
         yield session
-
-
-@pytest.fixture(scope="session")
-def redis_url(require_docker):
-    from testcontainers.community.redis import RedisContainer
-    with RedisContainer("redis:7-alpine@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065") as container:
-        yield f"redis://{container.get_container_host_ip()}:{container.get_exposed_port(6379)}/0"
