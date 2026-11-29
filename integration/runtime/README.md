@@ -14,7 +14,7 @@ The collected cases cover:
 
 - user creation producing an ACL policy, and a paid invoice upgrading its tenant
 - a free listing purchase producing entitlement and metered inference
-- Service Bus subscription resolution and the shared payment wire contract
+- shared event wire contracts on the PostgreSQL outbox path
 - one marketplace setting read by the pinned consumers
 - migrated PostgreSQL connectivity, the tenant GUC, Redis connectivity, a raw
   event-store round trip, and mocked HTTP
@@ -22,6 +22,10 @@ The collected cases cover:
 Provider interactions use deterministic doubles. PostgreSQL and the packaged
 service code are real. PostgreSQL and Redis run in disposable digest-pinned
 containers. The script requires every collected case to pass, with no skips.
+
+Control-plane services publish through their PostgreSQL outboxes for delivery
+by the HTTP relay. The retained business flows validate the shared event
+envelopes at the PostgreSQL publisher boundary.
 
 `pyproject.toml` pins the revisions this bundle installs, including the
 user-service closure. Substituting `main` for those revisions breaks imports.
