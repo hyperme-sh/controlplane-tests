@@ -33,7 +33,6 @@ async def test_free_agent_listing_purchase_entitles_inference(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(api_config.settings, "database_url", db_async_url)
-    monkeypatch.setattr(api_config.settings, "azure_service_bus_connection_string", None)
     monkeypatch.setattr(api_config.settings, "ai_upstream_base_url", "http://test-llm.invalid/v1")
     monkeypatch.setattr(api_config.settings, "acl_service_base_url", None)
     monkeypatch.setattr(api_config.settings, "ai_rate_limit_per_minute", 500)
