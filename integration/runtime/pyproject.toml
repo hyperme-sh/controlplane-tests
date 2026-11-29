@@ -6,7 +6,7 @@ dependencies = [
   "acl-service @ git+https://github.com/hyperme-sh/acl-service.git@24729a0451831a487a1439c479ce1222b6f19248",
   "ai-service @ git+https://github.com/hyperme-sh/ai-service.git@a389a8093bf20d2e46c0771f149156ad3427d1e2",
   "marketplace-service @ git+https://github.com/hyperme-sh/marketplace-service.git@76bb9538edae3799916e80e7f192c6ee1031105d",
-  "payment-service @ git+https://github.com/hyperme-sh/payment-service.git@93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c",
+  "payment-service @ git+https://github.com/hyperme-sh/payment-service.git@4204046fe65b3a2b7f8e533bbe10a055c0198588",
   "user-service @ git+https://github.com/hyperme-sh/user-service.git@3c98ef115d63ab90c8db4ef047658b07dfb464c4#subdirectory=core/user-service",
   "pytest>=8.4",
   "pytest-asyncio>=1.2",
