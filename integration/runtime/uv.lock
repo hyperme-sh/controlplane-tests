@@ -906,6 +906,11 @@ wheels = [
 ]
 
 [[package]]
+name = "controlplane-accounting"
+version = "0.6.0"
+source = { git = "https://github.com/hyperme-sh/controlplane-billing.git?subdirectory=packages%2Fcontrolplane-accounting&rev=b3a703c3af11fe8c03bf857ab1a1b010dd191206#b3a703c3af11fe8c03bf857ab1a1b010dd191206" }
+
+[[package]]
 name = "controlplane-api"
 version = "0.23.0"
 source = { git = "https://github.com/hyperme-sh/controlplane-api.git?rev=82fc8c2ca21531f1a3f7a695257b3465c4a347da#82fc8c2ca21531f1a3f7a695257b3465c4a347da" }
@@ -926,7 +931,7 @@ dependencies = [
 [[package]]
 name = "controlplane-billing"
 version = "0.6.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-billing.git?rev=a1c391cbdb275f5045ebfafb08b1fdd5811a06fb#a1c391cbdb275f5045ebfafb08b1fdd5811a06fb" }
+source = { git = "https://github.com/hyperme-sh/controlplane-billing.git?rev=340123329be87863c196480c9030937170c365d4#340123329be87863c196480c9030937170c365d4" }
 dependencies = [
     { name = "httpx" },
 ]
@@ -1036,7 +1041,7 @@ requires-dist = [
     { name = "asgi-lifespan", specifier = ">=2.1" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "marketplace-service", git = "https://github.com/hyperme-sh/marketplace-service.git?rev=76bb9538edae3799916e80e7f192c6ee1031105d" },
-    { name = "payment-service", git = "https://github.com/hyperme-sh/payment-service.git?rev=4204046fe65b3a2b7f8e533bbe10a055c0198588" },
+    { name = "payment-service", git = "https://github.com/hyperme-sh/payment-service.git?rev=93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c" },
     { name = "pytest", specifier = ">=8.4" },
     { name = "pytest-asyncio", specifier = ">=1.2" },
     { name = "respx", specifier = ">=0.22" },
@@ -2841,9 +2846,10 @@ wheels = [
 [[package]]
 name = "payment-service"
 version = "0.2.0"
-source = { git = "https://github.com/hyperme-sh/payment-service.git?rev=4204046fe65b3a2b7f8e533bbe10a055c0198588#4204046fe65b3a2b7f8e533bbe10a055c0198588" }
+source = { git = "https://github.com/hyperme-sh/payment-service.git?rev=93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c#93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c" }
 dependencies = [
     { name = "auth-service" },
+    { name = "controlplane-accounting" },
     { name = "controlplane-api" },
     { name = "controlplane-billing" },
     { name = "controlplane-core" },
@@ -2853,7 +2859,6 @@ dependencies = [
     { name = "eth-abi" },
     { name = "eth-utils" },
     { name = "httpx" },
-    { name = "redis" },
     { name = "solders" },
     { name = "spanopticon-models" },
     { name = "stripe" },
@@ -4047,15 +4052,15 @@ wheels = [
 
 [[package]]
 name = "stripe"
-version = "16.1.0"
+version = "15.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "requests" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/2d/f105dfd56ada798dc698a13a992d9153802cbdabf7a6bab8084c0c187e3f/stripe-16.1.0.tar.gz", hash = "sha256:21e72b6779b8cff337ca8d2b8d30138f2d68f6a8d739701076f06a418ad75b8c", size = 1624677, upload-time = "2026-10-29T19:53:41.12Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/5a/0cdea4b7911b8012936c765544109da27c0728f6911ec7aefe9d59e7a4f9/stripe-15.0.0.tar.gz", hash = "sha256:0717cd9ba8e8193cef8b1c488ce27836754df496ab6fb75864096e0cdf15e52d", size = 1486873, upload-time = "2026-03-26T01:39:04.073Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/94/50/4ecff21d2ff5f867aa05c48b5f4338c80bae51d9dcbd943b373cb52ca71c/stripe-16.1.0-py3-none-any.whl", hash = "sha256:3798e07a0603c8923710414cd1942ae847ed43cebbf34c3258417c189711ea70", size = 2645741, upload-time = "2026-10-29T19:53:39.094Z" },
+    { url = "https://files.pythonhosted.org/packages/03/4a/4431c998c451cf07f8b4fed98f425b4aaf3d59cc4fb1e6f54d7713606688/stripe-15.0.0-py3-none-any.whl", hash = "sha256:434ec5267a7402a30b76786d159c18d0e138f89195969d6c56bea2e08d353be0", size = 2125454, upload-time = "2026-03-26T01:39:01.801Z" },
 ]
 
 [[package]]

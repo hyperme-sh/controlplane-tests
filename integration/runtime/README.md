@@ -29,7 +29,7 @@ by the HTTP relay. The retained business flows validate the shared event
 envelopes at the PostgreSQL publisher boundary.
 
 `pyproject.toml` pins the revisions this bundle installs, including the
-user-service closure. Auth uses a revision with PostgreSQL-backed challenges.
+user-service closure. Auth and Payment use revisions with PostgreSQL-backed challenges.
 Substituting `main` for the pinned revisions breaks imports.
 The lockfile is the tested graph. The run qualifies that bundle and leaves
 each service's production dependency graph unchanged.
