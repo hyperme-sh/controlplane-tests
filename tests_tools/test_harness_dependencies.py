@@ -25,3 +25,9 @@ def test_harness_declares_no_redis_dependency():
     for path in INTEGRATION_ROOT.rglob("pyproject.toml"):
         project = tomllib.loads(path.read_text(encoding="utf-8"))["project"]
         assert not any(REDIS_REQUIREMENT.match(dep) for dep in project.get("dependencies", [])), path
+
+
+def test_harness_resolved_lock_has_no_redis_dependency():
+    for path in INTEGRATION_ROOT.rglob("uv.lock"):
+        packages = tomllib.loads(path.read_text(encoding="utf-8"))["package"]
+        assert all(package["name"] != "redis" for package in packages), path
