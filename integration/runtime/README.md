@@ -21,7 +21,7 @@ The collected cases cover:
 
 Provider interactions use deterministic doubles. PostgreSQL and the packaged
 service code are real. The harness starts PostgreSQL in a disposable container
-using `postgres:16-alpine`. The script requires every collected case to pass,
+using `postgres:16.16-alpine3.24`. The script requires every collected case to pass,
 with no skips.
 
 `pyproject.toml` pins the revisions this bundle installs, including the
