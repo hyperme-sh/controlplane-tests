@@ -155,7 +155,7 @@ to a disposable server before HTTP tests run.
 This repository checks the helpers themselves in
 `.github/workflows/package.yml` (push to `main`, and manual dispatch) and
 `.github/workflows/consumer-qualification.yml` (pull requests). Both start
-PostgreSQL 17 (`postgres:17` digest-pinned in the workflow), export
+PostgreSQL 17 (`postgres:17` in the workflow), export
 `TEST_DATABASE_URL` as
 `postgresql+psycopg://postgres:package-test-only@127.0.0.1:<port>/postgres`,
 and run `bash scripts/check-package.sh` with uv 0.11.26 and Python 3.13.
@@ -220,3 +220,9 @@ in [docs/release-policy.md](docs/release-policy.md).
 
 This package is licensed under [Apache-2.0](LICENSE). Dependencies retain their
 own licenses.
+
+## Container image selection
+
+Container builds and CI select images by version or channel tag. CI checks
+Dockerfiles, Compose files, and workflow image declarations for digest selectors.
+A resolved digest may be recorded as provenance.
