@@ -69,7 +69,7 @@ Depend on a pinned revision the same way the services do. `user-service`,
 `ai-service`, and `payment-service` currently pin:
 
 ```text
-spanopticon-tests @ git+https://github.com/hyperme-sh/controlplane-tests.git@78328efbb3c5d788903adc20c7e34e6232053ee2
+spanopticon-tests @ git+https://github.com/hyperme-sh/controlplane-tests.git@v0.2.0
 ```
 
 Point the helpers at a disposable administrative database. The connection must

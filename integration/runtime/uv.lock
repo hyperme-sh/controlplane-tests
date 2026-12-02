@@ -15,20 +15,24 @@ resolution-markers = [
 
 [manifest]
 overrides = [
-    { name = "auth-service", git = "https://github.com/hyperme-sh/auth-service.git?rev=8ca345eca8bfa311f1802a595f9b211f2d79b9e2" },
-    { name = "controlplane-api", git = "https://github.com/hyperme-sh/controlplane-api.git?rev=82fc8c2ca21531f1a3f7a695257b3465c4a347da" },
-    { name = "controlplane-core", git = "https://github.com/hyperme-sh/controlplane-core.git?rev=e1a8f91c5986797830fb2f6c20d4a3d551ad0935" },
-    { name = "controlplane-db", git = "https://github.com/hyperme-sh/controlplane-db.git?rev=95ef61433374274f4a4fc287e15982be6357e1cc" },
-    { name = "controlplane-events", git = "https://github.com/hyperme-sh/controlplane-events.git?rev=2a49f9af5f6c4dc9d6c4ddebc83c41d6331e2c87" },
-    { name = "controlplane-identity", git = "https://github.com/hyperme-sh/controlplane-identity.git?rev=127d15fce7c3af8d8f8e239fb306ce88de76f02a" },
-    { name = "controlplane-tenancy", git = "https://github.com/hyperme-sh/controlplane-tenancy.git?rev=f252909af772b2c820555af36de456d46f17cfcb" },
-    { name = "spanopticon-models", git = "https://github.com/hyperme-sh/controlplane-models.git?rev=9a9bbb20c2e0cd41febf3233ce7a48fe17a84b04" },
+    { name = "auth-service", git = "https://github.com/hyperme-sh/auth-service.git?rev=v0.2.5" },
+    { name = "controlplane-accounting", git = "https://github.com/hyperme-sh/controlplane-accounting.git?rev=v0.6.0" },
+    { name = "controlplane-api", git = "https://github.com/hyperme-sh/controlplane-api.git?rev=v0.23.0" },
+    { name = "controlplane-billing", git = "https://github.com/hyperme-sh/controlplane-billing.git?rev=v0.6.0" },
+    { name = "controlplane-core", git = "https://github.com/hyperme-sh/controlplane-core.git?rev=v0.1.2" },
+    { name = "controlplane-db", git = "https://github.com/hyperme-sh/controlplane-db.git?rev=v0.1.0" },
+    { name = "controlplane-events", git = "https://github.com/hyperme-sh/controlplane-events.git?rev=v0.1.2" },
+    { name = "controlplane-identity", git = "https://github.com/hyperme-sh/controlplane-identity.git?rev=v0.15.0" },
+    { name = "controlplane-sdk", git = "https://github.com/hyperme-sh/controlplane-sdk.git?rev=v0.2.0" },
+    { name = "controlplane-tenancy", git = "https://github.com/hyperme-sh/controlplane-tenancy.git?rev=v0.14.0" },
+    { name = "spanopticon-models", git = "https://github.com/hyperme-sh/controlplane-models.git?rev=v0.2.0" },
+    { name = "spanopticon-tests", git = "https://github.com/hyperme-sh/controlplane-tests.git?rev=v0.2.0" },
 ]
 
 [[package]]
 name = "acl-service"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/acl-service.git?rev=24729a0451831a487a1439c479ce1222b6f19248#24729a0451831a487a1439c479ce1222b6f19248" }
+version = "0.1.1"
+source = { git = "https://github.com/hyperme-sh/acl-service.git?rev=v0.1.1#2b5b91cae06a0c13f5ca3519e009591961211e53" }
 dependencies = [
     { name = "auth-service" },
     { name = "casbin" },
@@ -53,17 +57,17 @@ wheels = [
 
 [[package]]
 name = "ai-service"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/ai-service.git?rev=a389a8093bf20d2e46c0771f149156ad3427d1e2#a389a8093bf20d2e46c0771f149156ad3427d1e2" }
+version = "0.1.1"
+source = { git = "https://github.com/hyperme-sh/ai-service.git?rev=v0.1.1#a4d28e1c8cc28027f42fc0393c91702b0e77d68d" }
 dependencies = [
     { name = "auth-service" },
+    { name = "controlplane-accounting" },
     { name = "controlplane-api" },
     { name = "controlplane-core" },
     { name = "controlplane-db" },
     { name = "controlplane-events" },
     { name = "controlplane-identity" },
     { name = "spanopticon-models" },
-    { name = "stripe" },
 ]
 
 [[package]]
@@ -371,8 +375,8 @@ wheels = [
 
 [[package]]
 name = "auth-service"
-version = "0.2.0"
-source = { git = "https://github.com/hyperme-sh/auth-service.git?rev=8ca345eca8bfa311f1802a595f9b211f2d79b9e2#8ca345eca8bfa311f1802a595f9b211f2d79b9e2" }
+version = "0.2.5"
+source = { git = "https://github.com/hyperme-sh/auth-service.git?rev=v0.2.5#83d4c0960c8a3dc87475f803ce1bbb0e6611849f" }
 dependencies = [
     { name = "bcrypt" },
     { name = "controlplane-api" },
@@ -381,8 +385,6 @@ dependencies = [
     { name = "controlplane-events" },
     { name = "controlplane-identity" },
     { name = "controlplane-tenancy" },
-    { name = "eth-account" },
-    { name = "eth-utils" },
     { name = "httpx" },
 ]
 
@@ -978,12 +980,12 @@ wheels = [
 [[package]]
 name = "controlplane-accounting"
 version = "0.6.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-billing.git?subdirectory=packages%2Fcontrolplane-accounting&rev=b3a703c3af11fe8c03bf857ab1a1b010dd191206#b3a703c3af11fe8c03bf857ab1a1b010dd191206" }
+source = { git = "https://github.com/hyperme-sh/controlplane-accounting.git?rev=v0.6.0#9e97c4a4e1361182e6df371780bea1a8c82606b7" }
 
 [[package]]
 name = "controlplane-api"
 version = "0.23.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-api.git?rev=82fc8c2ca21531f1a3f7a695257b3465c4a347da#82fc8c2ca21531f1a3f7a695257b3465c4a347da" }
+source = { git = "https://github.com/hyperme-sh/controlplane-api.git?rev=v0.23.0#ae7cfb76416dafb36106b8191f2d44386fff868e" }
 dependencies = [
     { name = "colorlog" },
     { name = "controlplane-events" },
@@ -1001,15 +1003,15 @@ dependencies = [
 [[package]]
 name = "controlplane-billing"
 version = "0.6.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-billing.git?rev=340123329be87863c196480c9030937170c365d4#340123329be87863c196480c9030937170c365d4" }
+source = { git = "https://github.com/hyperme-sh/controlplane-billing.git?rev=v0.6.0#c969f86af9e72eb1d110b8d2ec54775fe46caa4c" }
 dependencies = [
     { name = "httpx" },
 ]
 
 [[package]]
 name = "controlplane-core"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-core.git?rev=e1a8f91c5986797830fb2f6c20d4a3d551ad0935#e1a8f91c5986797830fb2f6c20d4a3d551ad0935" }
+version = "0.1.2"
+source = { git = "https://github.com/hyperme-sh/controlplane-core.git?rev=v0.1.2#a46d2292f6608a05071580295b0862b215e61020" }
 dependencies = [
     { name = "azure-identity" },
     { name = "azure-storage-blob", extra = ["aio"] },
@@ -1048,7 +1050,7 @@ dependencies = [
 [[package]]
 name = "controlplane-db"
 version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-db.git?rev=95ef61433374274f4a4fc287e15982be6357e1cc#95ef61433374274f4a4fc287e15982be6357e1cc" }
+source = { git = "https://github.com/hyperme-sh/controlplane-db.git?rev=v0.1.0#35d3756651957d3ed5b94ea2b55b299cc3156dac" }
 dependencies = [
     { name = "alembic" },
     { name = "asyncpg" },
@@ -1059,8 +1061,8 @@ dependencies = [
 
 [[package]]
 name = "controlplane-events"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-events.git?rev=2a49f9af5f6c4dc9d6c4ddebc83c41d6331e2c87#2a49f9af5f6c4dc9d6c4ddebc83c41d6331e2c87" }
+version = "0.1.2"
+source = { git = "https://github.com/hyperme-sh/controlplane-events.git?rev=v0.1.2#9926a89fd29a7bbf0d10d1faa579fd6ded6f32b1" }
 dependencies = [
     { name = "asyncpg" },
     { name = "greenlet" },
@@ -1072,7 +1074,7 @@ dependencies = [
 [[package]]
 name = "controlplane-identity"
 version = "0.15.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-identity.git?rev=127d15fce7c3af8d8f8e239fb306ce88de76f02a#127d15fce7c3af8d8f8e239fb306ce88de76f02a" }
+source = { git = "https://github.com/hyperme-sh/controlplane-identity.git?rev=v0.15.0#0f6b629202a7d44947276aa12560ff0be354f813" }
 dependencies = [
     { name = "eth-abi" },
     { name = "eth-account" },
@@ -1103,23 +1105,23 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "acl-service", git = "https://github.com/hyperme-sh/acl-service.git?rev=24729a0451831a487a1439c479ce1222b6f19248" },
-    { name = "ai-service", git = "https://github.com/hyperme-sh/ai-service.git?rev=a389a8093bf20d2e46c0771f149156ad3427d1e2" },
+    { name = "acl-service", git = "https://github.com/hyperme-sh/acl-service.git?rev=v0.1.1" },
+    { name = "ai-service", git = "https://github.com/hyperme-sh/ai-service.git?rev=v0.1.1" },
     { name = "asgi-lifespan", specifier = ">=2.1" },
     { name = "httpx", specifier = ">=0.28" },
-    { name = "marketplace-service", git = "https://github.com/hyperme-sh/marketplace-service.git?rev=76bb9538edae3799916e80e7f192c6ee1031105d" },
-    { name = "payment-service", git = "https://github.com/hyperme-sh/payment-service.git?rev=93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c" },
+    { name = "marketplace-service", git = "https://github.com/hyperme-sh/marketplace-service.git?rev=v0.1.1" },
+    { name = "payment-service", git = "https://github.com/hyperme-sh/payment-service.git?rev=v0.2.2" },
     { name = "pytest", specifier = ">=8.4" },
     { name = "pytest-asyncio", specifier = ">=1.2" },
     { name = "respx", specifier = ">=0.22" },
     { name = "testcontainers", specifier = ">=4.9" },
-    { name = "user-service", git = "https://github.com/hyperme-sh/user-service.git?subdirectory=core%2Fuser-service&rev=3c98ef115d63ab90c8db4ef047658b07dfb464c4" },
+    { name = "user-service", git = "https://github.com/hyperme-sh/user-service.git?subdirectory=core%2Fuser-service&rev=v0.1.2" },
 ]
 
 [[package]]
 name = "controlplane-tenancy"
 version = "0.14.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-tenancy.git?rev=f252909af772b2c820555af36de456d46f17cfcb#f252909af772b2c820555af36de456d46f17cfcb" }
+source = { git = "https://github.com/hyperme-sh/controlplane-tenancy.git?rev=v0.14.0#3d9336ee17c64a67f1190c7d0d8e94b336de4e50" }
 dependencies = [
     { name = "controlplane-db" },
     { name = "sqlalchemy" },
@@ -2415,17 +2417,17 @@ wheels = [
 
 [[package]]
 name = "marketplace-service"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/marketplace-service.git?rev=76bb9538edae3799916e80e7f192c6ee1031105d#76bb9538edae3799916e80e7f192c6ee1031105d" }
+version = "0.1.1"
+source = { git = "https://github.com/hyperme-sh/marketplace-service.git?rev=v0.1.1#3997880be030fab00a02c47d554009445b3d2ccf" }
 dependencies = [
     { name = "auth-service" },
+    { name = "controlplane-accounting" },
     { name = "controlplane-api" },
     { name = "controlplane-core" },
     { name = "controlplane-db" },
     { name = "controlplane-events" },
     { name = "controlplane-identity" },
     { name = "spanopticon-models" },
-    { name = "stripe" },
 ]
 
 [[package]]
@@ -2835,8 +2837,8 @@ wheels = [
 
 [[package]]
 name = "operator-ban-store"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/user-service.git?subdirectory=core%2Fuser-service%2Fcontracts&rev=17b11625766e6ceb2c631f58d02211d776f94bae#17b11625766e6ceb2c631f58d02211d776f94bae" }
+version = "0.1.2"
+source = { git = "https://github.com/hyperme-sh/user-service.git?subdirectory=core%2Fuser-service%2Fcontracts&rev=v0.1.2#1df5b174befc501fd09b671f8e077b8793d661d7" }
 dependencies = [
     { name = "sqlalchemy" },
 ]
@@ -2951,10 +2953,11 @@ wheels = [
 
 [[package]]
 name = "payment-service"
-version = "0.2.0"
-source = { git = "https://github.com/hyperme-sh/payment-service.git?rev=93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c#93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c" }
+version = "0.2.2"
+source = { git = "https://github.com/hyperme-sh/payment-service.git?rev=v0.2.2#2e0792334468d2d3d0cc3f8255b2a706ed5fd28c" }
 dependencies = [
     { name = "auth-service" },
+    { name = "azure-identity" },
     { name = "controlplane-accounting" },
     { name = "controlplane-api" },
     { name = "controlplane-billing" },
@@ -3988,7 +3991,7 @@ wheels = [
 [[package]]
 name = "spanopticon-models"
 version = "0.2.0"
-source = { git = "https://github.com/hyperme-sh/controlplane-models.git?rev=9a9bbb20c2e0cd41febf3233ce7a48fe17a84b04#9a9bbb20c2e0cd41febf3233ce7a48fe17a84b04" }
+source = { git = "https://github.com/hyperme-sh/controlplane-models.git?rev=v0.2.0#7166976720e45c3445d509085f9fbc69524a6570" }
 dependencies = [
     { name = "pydantic", extra = ["email"] },
     { name = "solana" },
@@ -4232,8 +4235,8 @@ wheels = [
 
 [[package]]
 name = "user-service"
-version = "0.1.0"
-source = { git = "https://github.com/hyperme-sh/user-service.git?subdirectory=core%2Fuser-service&rev=3c98ef115d63ab90c8db4ef047658b07dfb464c4#3c98ef115d63ab90c8db4ef047658b07dfb464c4" }
+version = "0.1.2"
+source = { git = "https://github.com/hyperme-sh/user-service.git?subdirectory=core%2Fuser-service&rev=v0.1.2#1df5b174befc501fd09b671f8e077b8793d661d7" }
 dependencies = [
     { name = "auth-service" },
     { name = "controlplane-api" },
@@ -4242,6 +4245,7 @@ dependencies = [
     { name = "controlplane-events" },
     { name = "controlplane-identity" },
     { name = "controlplane-tenancy" },
+    { name = "eth-utils" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "pydantic" },
