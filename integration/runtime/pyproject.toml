@@ -3,11 +3,11 @@ name = "controlplane-owner-integration"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-  "acl-service @ git+https://github.com/hyperme-sh/acl-service.git@24729a0451831a487a1439c479ce1222b6f19248",
-  "ai-service @ git+https://github.com/hyperme-sh/ai-service.git@a389a8093bf20d2e46c0771f149156ad3427d1e2",
-  "marketplace-service @ git+https://github.com/hyperme-sh/marketplace-service.git@76bb9538edae3799916e80e7f192c6ee1031105d",
-  "payment-service @ git+https://github.com/hyperme-sh/payment-service.git@93ef7cdc8e674c9c07153d4a10eeeaef9dd3780c",
-  "user-service @ git+https://github.com/hyperme-sh/user-service.git@3c98ef115d63ab90c8db4ef047658b07dfb464c4#subdirectory=core/user-service",
+  "acl-service @ git+https://github.com/hyperme-sh/acl-service.git@v0.1.1",
+  "ai-service @ git+https://github.com/hyperme-sh/ai-service.git@v0.1.1",
+  "marketplace-service @ git+https://github.com/hyperme-sh/marketplace-service.git@v0.1.1",
+  "payment-service @ git+https://github.com/hyperme-sh/payment-service.git@v0.2.2",
+  "user-service @ git+https://github.com/hyperme-sh/user-service.git@v0.1.2#subdirectory=core/user-service",
   "pytest>=8.4",
   "pytest-asyncio>=1.2",
   "asgi-lifespan>=2.1",
@@ -19,14 +19,18 @@ dependencies = [
 [tool.uv]
 package = false
 override-dependencies = [
-  "controlplane-api @ git+https://github.com/hyperme-sh/controlplane-api.git@82fc8c2ca21531f1a3f7a695257b3465c4a347da",
-  "auth-service @ git+https://github.com/hyperme-sh/auth-service.git@8ca345eca8bfa311f1802a595f9b211f2d79b9e2",
-  "controlplane-core @ git+https://github.com/hyperme-sh/controlplane-core.git@e1a8f91c5986797830fb2f6c20d4a3d551ad0935",
-  "controlplane-db @ git+https://github.com/hyperme-sh/controlplane-db.git@95ef61433374274f4a4fc287e15982be6357e1cc",
-  "controlplane-identity @ git+https://github.com/hyperme-sh/controlplane-identity.git@127d15fce7c3af8d8f8e239fb306ce88de76f02a",
-  "controlplane-tenancy @ git+https://github.com/hyperme-sh/controlplane-tenancy.git@f252909af772b2c820555af36de456d46f17cfcb",
-  "controlplane-events @ git+https://github.com/hyperme-sh/controlplane-events.git@2a49f9af5f6c4dc9d6c4ddebc83c41d6331e2c87",
-  "spanopticon-models @ git+https://github.com/hyperme-sh/controlplane-models.git@9a9bbb20c2e0cd41febf3233ce7a48fe17a84b04"
+  "controlplane-accounting @ git+https://github.com/hyperme-sh/controlplane-accounting.git@v0.6.0",
+  "controlplane-billing @ git+https://github.com/hyperme-sh/controlplane-billing.git@v0.6.0",
+  "controlplane-sdk @ git+https://github.com/hyperme-sh/controlplane-sdk.git@v0.2.0",
+  "spanopticon-tests @ git+https://github.com/hyperme-sh/controlplane-tests.git@v0.2.0",
+  "controlplane-api @ git+https://github.com/hyperme-sh/controlplane-api.git@v0.23.0",
+  "auth-service @ git+https://github.com/hyperme-sh/auth-service.git@v0.2.5",
+  "controlplane-core @ git+https://github.com/hyperme-sh/controlplane-core.git@v0.1.2",
+  "controlplane-db @ git+https://github.com/hyperme-sh/controlplane-db.git@v0.1.0",
+  "controlplane-identity @ git+https://github.com/hyperme-sh/controlplane-identity.git@v0.15.0",
+  "controlplane-tenancy @ git+https://github.com/hyperme-sh/controlplane-tenancy.git@v0.14.0",
+  "controlplane-events @ git+https://github.com/hyperme-sh/controlplane-events.git@v0.1.2",
+  "spanopticon-models @ git+https://github.com/hyperme-sh/controlplane-models.git@v0.2.0"
 ]
 
 [tool.pytest.ini_options]
