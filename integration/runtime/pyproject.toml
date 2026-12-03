@@ -21,14 +21,11 @@ package = false
 override-dependencies = [
   "controlplane-accounting @ git+https://github.com/hyperme-sh/controlplane-accounting.git@v0.6.0",
   "controlplane-billing @ git+https://github.com/hyperme-sh/controlplane-billing.git@v0.6.0",
-  "controlplane-sdk @ git+https://github.com/hyperme-sh/controlplane-sdk.git@v0.2.0",
-  "spanopticon-tests @ git+https://github.com/hyperme-sh/controlplane-tests.git@v0.2.0",
   "controlplane-api @ git+https://github.com/hyperme-sh/controlplane-api.git@v0.23.0",
   "auth-service @ git+https://github.com/hyperme-sh/auth-service.git@v0.2.5",
   "controlplane-core @ git+https://github.com/hyperme-sh/controlplane-core.git@v0.1.2",
   "controlplane-db @ git+https://github.com/hyperme-sh/controlplane-db.git@v0.1.0",
   "controlplane-identity @ git+https://github.com/hyperme-sh/controlplane-identity.git@v0.15.0",
-  "controlplane-tenancy @ git+https://github.com/hyperme-sh/controlplane-tenancy.git@v0.14.0",
   "controlplane-events @ git+https://github.com/hyperme-sh/controlplane-events.git@v0.1.2",
   "spanopticon-models @ git+https://github.com/hyperme-sh/controlplane-models.git@v0.2.0"
 ]
