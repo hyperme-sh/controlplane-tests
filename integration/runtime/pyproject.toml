@@ -3,10 +3,10 @@ name = "controlplane-owner-integration"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-  "acl-service @ git+https://github.com/hyperme-sh/acl-service.git@v0.1.1",
-  "ai-service @ git+https://github.com/hyperme-sh/ai-service.git@v0.1.1",
-  "marketplace-service @ git+https://github.com/hyperme-sh/marketplace-service.git@v0.1.1",
-  "payment-service @ git+https://github.com/hyperme-sh/payment-service.git@v0.2.2",
+  "acl-service @ git+https://github.com/hyperme-sh/acl-service.git@v0.1.2",
+  "ai-service @ git+https://github.com/hyperme-sh/ai-service.git@v0.1.2",
+  "marketplace-service @ git+https://github.com/hyperme-sh/marketplace-service.git@v0.1.2",
+  "payment-service @ git+https://github.com/hyperme-sh/payment-service.git@v0.2.3",
   "user-service @ git+https://github.com/hyperme-sh/user-service.git@v0.1.2#subdirectory=core/user-service",
   "pytest>=8.4",
   "pytest-asyncio>=1.2",
@@ -18,17 +18,6 @@ dependencies = [
 
 [tool.uv]
 package = false
-override-dependencies = [
-  "controlplane-accounting @ git+https://github.com/hyperme-sh/controlplane-accounting.git@v0.6.0",
-  "controlplane-billing @ git+https://github.com/hyperme-sh/controlplane-billing.git@v0.6.0",
-  "controlplane-api @ git+https://github.com/hyperme-sh/controlplane-api.git@v0.23.0",
-  "auth-service @ git+https://github.com/hyperme-sh/auth-service.git@v0.2.5",
-  "controlplane-core @ git+https://github.com/hyperme-sh/controlplane-core.git@v0.1.2",
-  "controlplane-db @ git+https://github.com/hyperme-sh/controlplane-db.git@v0.1.0",
-  "controlplane-identity @ git+https://github.com/hyperme-sh/controlplane-identity.git@v0.15.0",
-  "controlplane-events @ git+https://github.com/hyperme-sh/controlplane-events.git@v0.1.2",
-  "spanopticon-models @ git+https://github.com/hyperme-sh/controlplane-models.git@v0.2.0"
-]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
