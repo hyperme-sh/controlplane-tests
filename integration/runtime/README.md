@@ -35,6 +35,8 @@ The lockfile is the tested graph. The run qualifies that bundle and leaves
 each service's production dependency graph unchanged.
 
 Provenance of the retained cases is controlplane-tests revision
-`943df6f85ac9650dc2944ab5ec9e6ab793f3003a`. Fixtures use installed migrations
-and imports from installed packages. The runtime conftest calls
-`controlplane_db.migrations.upgrade` directly.
+`943df6f85ac9650dc2944ab5ec9e6ab793f3003a`. The database fixture fetches
+the `controlplane-db` version tag from `uv.lock` and checks the checkout
+against the resolved revision. It runs the checkout's migration command
+in a separate Python process against disposable PostgreSQL, using the
+default owner chains. Service tests continue to import installed packages.
