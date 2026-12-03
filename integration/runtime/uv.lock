@@ -23,10 +23,7 @@ overrides = [
     { name = "controlplane-db", git = "https://github.com/hyperme-sh/controlplane-db.git?rev=v0.1.0" },
     { name = "controlplane-events", git = "https://github.com/hyperme-sh/controlplane-events.git?rev=v0.1.2" },
     { name = "controlplane-identity", git = "https://github.com/hyperme-sh/controlplane-identity.git?rev=v0.15.0" },
-    { name = "controlplane-sdk", git = "https://github.com/hyperme-sh/controlplane-sdk.git?rev=v0.2.0" },
-    { name = "controlplane-tenancy", git = "https://github.com/hyperme-sh/controlplane-tenancy.git?rev=v0.14.0" },
     { name = "spanopticon-models", git = "https://github.com/hyperme-sh/controlplane-models.git?rev=v0.2.0" },
-    { name = "spanopticon-tests", git = "https://github.com/hyperme-sh/controlplane-tests.git?rev=v0.2.0" },
 ]
 
 [[package]]
