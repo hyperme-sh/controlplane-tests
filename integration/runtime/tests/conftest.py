@@ -7,7 +7,7 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
-from db_bootstrap import upgrade_database
+from db_bootstrap import install_service_schema, upgrade_database
 
 def normalize_sync_sqlalchemy_url(url):
     return url.replace("+asyncpg", "+psycopg").replace("+psycopg2", "+psycopg")
@@ -41,6 +41,7 @@ def postgres_sync_url(postgres_container: PostgresContainer) -> str:
 @pytest.fixture(scope="session")
 def migrated_postgres(postgres_sync_url: str) -> str:
     upgrade_database(postgres_sync_url)
+    install_service_schema(postgres_sync_url)
     return postgres_sync_url
 
 

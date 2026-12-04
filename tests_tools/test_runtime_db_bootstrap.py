@@ -3,13 +3,16 @@ import runpy
 import subprocess
 import sys
 import tomllib
-from unittest.mock import patch
+from types import ModuleType
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 
 
 RUNTIME = Path(__file__).resolve().parents[1] / "integration/runtime"
-upgrade_database = runpy.run_path(str(RUNTIME / "tests/db_bootstrap.py"))["upgrade_database"]
+bootstrap = runpy.run_path(str(RUNTIME / "tests/db_bootstrap.py"))
+upgrade_database = bootstrap["upgrade_database"]
+install_service_schema = bootstrap["install_service_schema"]
 REPOSITORY = "https://github.com/hyperme-sh/controlplane-db.git"
 REVISION = "a" * 40
 DATABASE_URL = "postgresql+psycopg://fixture@127.0.0.1:5432/test"
@@ -66,3 +69,31 @@ def test_bootstrap_refuses_changed_tag(tmp_path):
             upgrade_database(DATABASE_URL, lock)
     assert run.call_count == 1
     assert "clone" in run.call_args.args[0]
+
+
+def test_service_schema_uses_packaged_owner_migrations(tmp_path, monkeypatch):
+    migrate = ModuleType("acl_service.migrate")
+    calls = MagicMock()
+    migrate.install = calls.install_acl
+    monkeypatch.setitem(sys.modules, "acl_service.migrate", migrate)
+    engine = calls.create_engine.return_value
+    for package in ("marketplace_service", "ai_service"):
+        directory = tmp_path / package / "migrations"
+        directory.mkdir(parents=True)
+        (directory / "0001_accounting.sql").write_text(f"-- {package}\n")
+    with patch("sqlalchemy.create_engine", calls.create_engine), patch(
+        "importlib.resources.files", side_effect=lambda package: tmp_path / package
+    ) as resources:
+        install_service_schema(DATABASE_URL)
+
+    assert resources.call_args_list == [call("marketplace_service"), call("ai_service")]
+    assert calls.mock_calls == [
+        call.create_engine(DATABASE_URL),
+        call.install_acl(engine, runtime_roles=()),
+        call.create_engine().begin(),
+        call.create_engine().begin().__enter__(),
+        call.create_engine().begin().__enter__().exec_driver_sql("-- marketplace_service\n"),
+        call.create_engine().begin().__enter__().exec_driver_sql("-- ai_service\n"),
+        call.create_engine().begin().__exit__(None, None, None),
+        call.create_engine().dispose(),
+    ]
