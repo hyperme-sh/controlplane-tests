@@ -40,6 +40,7 @@ def upgrade_database(database_url: str, lockfile: Path = LOCKFILE) -> None:
              "--single-branch", "--branch", tag, REPOSITORY, "."],
             cwd=directory, env=git_env, check=True, timeout=120,
         )
+
         revision = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=directory, env=git_env, text=True, timeout=10,
         ).strip()
@@ -56,3 +57,23 @@ def upgrade_database(database_url: str, lockfile: Path = LOCKFILE) -> None:
                 "DATABASE_URL": database_url,
             },
         )
+
+
+def install_service_schema(database_url: str) -> None:
+    """Apply packaged service migrations to the shared disposable schema."""
+    from importlib.resources import files
+
+    from acl_service.migrate import install as install_acl
+    from sqlalchemy import create_engine
+
+    engine = create_engine(database_url)
+    try:
+        # The shared-schema installer supplies the inbox and outbox used by
+        # the owner stack.
+        install_acl(engine, runtime_roles=())
+        with engine.begin() as connection:
+            for package in ("marketplace_service", "ai_service"):
+                migration = files(package).joinpath("migrations", "0001_accounting.sql")
+                connection.exec_driver_sql(migration.read_text(encoding="utf-8"))
+    finally:
+        engine.dispose()

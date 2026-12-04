@@ -39,4 +39,6 @@ Provenance of the retained cases is controlplane-tests revision
 the `controlplane-db` version tag from `uv.lock` and checks the checkout
 against the resolved revision. It runs the checkout's migration command
 in a separate Python process against disposable PostgreSQL, using the
-default owner chains. Service tests continue to import installed packages.
+default owner chains. The fixture then uses ACL's shared-schema installer
+for the event inbox and outbox and applies the packaged Marketplace and AI
+accounting migrations. Service tests continue to import installed packages.
