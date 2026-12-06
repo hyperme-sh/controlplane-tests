@@ -25,6 +25,8 @@ async def test_user_created_acl_policy_and_payment_upgrades_tenant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(api_config.settings, "database_url", db_async_url)
+    monkeypatch.setenv("HYPERMESH_TAKE_BPS_P1", "1200")
+    monkeypatch.setenv("HYPERMESH_TAKE_BPS_P2", "1800")
 
     ta = uuid.uuid4()
     ra = uuid.uuid4()

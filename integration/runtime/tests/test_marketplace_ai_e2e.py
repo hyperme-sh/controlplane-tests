@@ -13,11 +13,15 @@ import httpx
 import pytest
 from asgi_lifespan import LifespanManager
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
 import api.core.config as api_config
 from api.common.event_types import PURCHASE_COMPLETED_V1
 from auth_service.deps import get_current_tenant, get_current_user
 from auth_service.schemas import AuthMeResponse
+from controlplane_accounting import Mutation, Quantity, Scope
+from controlplane_accounting.backends import InternalBackend
+from controlplane_accounting.repository import PostgresRepository
 from controlplane_events.envelope import ControlPlaneEventEnvelope
 from controlplane_events.payloads.purchase_completed import PurchaseCompletedEvent
 
@@ -50,6 +54,12 @@ async def test_free_agent_listing_purchase_entitles_inference(
 
     ta = uuid.uuid4()
     actor_id = uuid.UUID("11111111-1111-1111-1111-111111111111")
+    accounting_dsn = make_url(migrated_postgres).set(drivername="postgresql").render_as_string(
+        hide_password=False,
+    )
+    monkeypatch.setenv("ACCOUNTING_BACKEND", "internal")
+    monkeypatch.setenv("ACCOUNTING_DATABASE_URL", accounting_dsn)
+    buyer_scope = Scope(str(ta), str(actor_id))
     eng = create_engine(migrated_postgres)
     with eng.begin() as cx:
         cx.execute(
@@ -63,6 +73,13 @@ async def test_free_agent_listing_purchase_entitles_inference(
             ),
             {"id": actor_id, "tid": ta},
         )
+
+    grant_backend = InternalBackend(
+        PostgresRepository(accounting_dsn),
+        authorize=lambda scope, operation: scope == buyer_scope and operation == "grant",
+        units=("access",),
+    )
+    await grant_backend.grant(Mutation(buyer_scope, "owner-stack-access"), Quantity(1, "access"))
 
     from ai_service.app import create_app as create_ai_app
     from marketplace_service.app import create_app as create_mkt_app
