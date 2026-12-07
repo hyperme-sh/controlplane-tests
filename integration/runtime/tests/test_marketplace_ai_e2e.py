@@ -6,8 +6,10 @@ handler directly so CI stays deterministic.
 
 from __future__ import annotations
 
+import json
 import uuid
-from unittest.mock import AsyncMock, patch
+from functools import partial
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -25,7 +27,7 @@ from controlplane_accounting.repository import PostgresRepository
 from controlplane_events.envelope import ControlPlaneEventEnvelope
 from controlplane_events.payloads.purchase_completed import PurchaseCompletedEvent
 
-from ai_service.infrastructure.event_consumers import build_ai_event_consumers
+from ai_service.accounting import InferenceAccounting
 
 
 @pytest.mark.integration
@@ -38,19 +40,17 @@ async def test_free_agent_listing_purchase_entitles_inference(
 ) -> None:
     monkeypatch.setattr(api_config.settings, "database_url", db_async_url)
     monkeypatch.setattr(api_config.settings, "ai_upstream_base_url", "http://test-llm.invalid/v1")
-    monkeypatch.setattr(api_config.settings, "acl_service_base_url", None)
+    monkeypatch.setattr(api_config.settings, "acl_service_base_url", "http://acl.test")
     monkeypatch.setattr(api_config.settings, "ai_rate_limit_per_minute", 500)
 
-    from ai_service.interfaces.api import routes as ai_routes
-    from marketplace_service.interfaces.api import routes as mkt_routes
+    from acl_service.app import create_app as create_acl_app
+    from ai_service.infrastructure import acl_client as ai_acl, metered_llm
+    from marketplace_service.infrastructure import acl_client as marketplace_acl
 
-    async def _acl_allow(*_a: object, **_k: object) -> bool:
-        return True
-
-    monkeypatch.setattr(mkt_routes, "enforce_rbac_http", _acl_allow)
-    monkeypatch.setattr(mkt_routes, "enforce_acl_http", _acl_allow)
-    monkeypatch.setattr(ai_routes, "enforce_rbac_http", _acl_allow)
-    monkeypatch.setattr(ai_routes, "enforce_acl_http", _acl_allow)
+    model = "test-model"
+    input_limit = 8
+    max_tokens = 8
+    monkeypatch.setenv("AI_ACCOUNTING_MODEL_INPUT_LIMITS_JSON", json.dumps({model: input_limit}))
 
     ta = uuid.uuid4()
     actor_id = uuid.UUID("11111111-1111-1111-1111-111111111111")
@@ -77,13 +77,18 @@ async def test_free_agent_listing_purchase_entitles_inference(
     grant_backend = InternalBackend(
         PostgresRepository(accounting_dsn),
         authorize=lambda scope, operation: scope == buyer_scope and operation == "grant",
-        units=("access",),
+        units=("access", "tokens"),
     )
     await grant_backend.grant(Mutation(buyer_scope, "owner-stack-access"), Quantity(1, "access"))
+
+    await grant_backend.grant(
+        Mutation(buyer_scope, "owner-stack-tokens"), Quantity(input_limit + max_tokens, "tokens"),
+    )
 
     from ai_service.app import create_app as create_ai_app
     from marketplace_service.app import create_app as create_mkt_app
 
+    acl_app = create_acl_app(service_name="acl-service")
     ai_app = create_ai_app(service_name="ai-service")
     mkt_app = create_mkt_app(service_name="marketplace-service")
 
@@ -99,16 +104,45 @@ async def test_free_agent_listing_purchase_entitles_inference(
     async def _tenant() -> uuid.UUID:
         return ta
 
-    for app in (mkt_app, ai_app):
+    for app in (acl_app, mkt_app, ai_app):
         app.dependency_overrides[get_current_user] = _user
         app.dependency_overrides[get_current_tenant] = _tenant
 
     headers = {"Authorization": "Bearer test-token", "X-Tenant-ID": str(ta)}
 
-    async with LifespanManager(ai_app):
+    acl_transport = httpx.ASGITransport(app=acl_app)
+    acl_httpx = SimpleNamespace(AsyncClient=partial(httpx.AsyncClient, transport=acl_transport))
+    monkeypatch.setattr(ai_acl, "httpx", acl_httpx)
+    monkeypatch.setattr(marketplace_acl, "httpx", acl_httpx)
+
+    def model_response(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "http://test-llm.invalid/v1/chat/completions"
+        assert json.loads(request.content)["model"] == model
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            text=(
+                'data: {"choices":[{"delta":{"content":"ok-from-e2e"}}]}\n\n'
+                'data: {"choices":[],"usage":{"prompt_tokens":3,"completion_tokens":4}}\n\n'
+                'data: [DONE]\n\n'
+            ),
+        )
+
+    llm_transport = httpx.MockTransport(model_response)
+    monkeypatch.setattr(
+        metered_llm, "httpx",
+        SimpleNamespace(AsyncClient=partial(httpx.AsyncClient, transport=llm_transport)),
+    )
+
+    subject = f"user:{actor_id}"
+    async with LifespanManager(acl_app):
+        policies = acl_app.state.policy_store
+        policies.add_rule(ta, "p", [subject, "/marketplace/listings", "create"])
+        policies.add_rule(ta, "p", [subject, "/marketplace/listings", "purchase"])
+        policies.add_rule(ta, "p", [subject, "/ai/inference", "invoke"])
+
         async with LifespanManager(mkt_app):
             transport_m = httpx.ASGITransport(app=mkt_app)
-            transport_a = httpx.ASGITransport(app=ai_app)
             async with httpx.AsyncClient(transport=transport_m, base_url="http://mkt") as mcli:
                 lr = await mcli.post(
                     "/api/v1/marketplace/listings",
@@ -132,7 +166,7 @@ async def test_free_agent_listing_purchase_entitles_inference(
                 assert pr.status_code == 201, pr.text
                 pur = pr.json()
 
-            cons = build_ai_event_consumers(db_async_url)
+        async with LifespanManager(ai_app):
             env = ControlPlaneEventEnvelope(
                 event_type=PURCHASE_COMPLETED_V1,
                 service="marketplace-service",
@@ -145,32 +179,34 @@ async def test_free_agent_listing_purchase_entitles_inference(
                     license_key=pur["license_key"],
                 ).to_envelope_payload(),
             )
-            await cons.handle_message(
+            await ai_app.state.event_consumer.handle_message(
                 key=None,
                 value=env.model_dump_json().encode("utf-8"),
                 headers={},
             )
 
-            with patch(
-                "ai_service.interfaces.api.routes.chat_completion",
-                new=AsyncMock(return_value=("ok-from-e2e", 3, 4)),
-            ):
-                async with httpx.AsyncClient(transport=transport_a, base_url="http://ai") as acli:
-                    ir = await acli.post(
-                        "/api/v1/ai/inference",
-                        headers=headers,
-                        json={
-                            "prompt": "hello",
-                            "model": "test-model",
-                            "billing_mode": "none",
-                            "purchase_id": pur["id"],
-                            "license_key": pur["license_key"],
-                        },
-                    )
-                    assert ir.status_code == 200, ir.text
-                    assert ir.json()["text"] == "ok-from-e2e"
+            inference = {
+                "prompt": "hello",
+                "model": model,
+                "max_tokens": max_tokens,
+                "request_id": str(uuid.uuid4()),
+                "billing_mode": "none",
+                "purchase_id": pur["id"],
+                "license_key": pur["license_key"],
+            }
+            transport_a = httpx.ASGITransport(app=ai_app)
+            async with httpx.AsyncClient(transport=transport_a, base_url="http://ai") as acli:
+                denied = await acli.post("/api/v1/ai/inference", headers=headers, json=inference)
+                assert denied.status_code == 403, denied.text
+                assert denied.json()["detail"] == "Model access denied"
 
-    for app in (mkt_app, ai_app):
+                policies.add_rule(ta, "p", [subject, InferenceAccounting.model_resource(model), "invoke"])
+                ir = await acli.post("/api/v1/ai/inference", headers=headers, json=inference)
+                assert ir.status_code == 200, ir.text
+                assert ir.json()["text"] == "ok-from-e2e"
+                assert ir.json()["quantity"] == {"amount": 7, "unit": "tokens"}
+
+    for app in (acl_app, mkt_app, ai_app):
         app.dependency_overrides.pop(get_current_user, None)
         app.dependency_overrides.pop(get_current_tenant, None)
 

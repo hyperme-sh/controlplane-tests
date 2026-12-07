@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import os
+from secrets import token_hex
 
 import pytest
 import pytest_asyncio
+from psycopg import sql
+from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
@@ -43,6 +47,38 @@ def migrated_postgres(postgres_sync_url: str) -> str:
     upgrade_database(postgres_sync_url)
     install_service_schema(postgres_sync_url)
     return postgres_sync_url
+
+
+@pytest.fixture(scope="session")
+def payment_db_async_url(postgres_sync_url: str) -> str:
+    from payment_service.migrate import install_owner_schema
+
+    role = sql.Identifier("owner_stack_payment")
+    password = token_hex(24)
+    supervisor = create_engine(postgres_sync_url)
+    try:
+        with supervisor.begin() as connection:
+            connection.exec_driver_sql(
+                sql.SQL("CREATE ROLE {} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD {}")
+                .format(role, sql.Literal(password))
+                .as_string()
+            )
+            connection.exec_driver_sql(
+                sql.SQL("CREATE SCHEMA {} AUTHORIZATION {}").format(role, role).as_string()
+            )
+            connection.exec_driver_sql(
+                sql.SQL("ALTER ROLE {} SET search_path TO {}").format(role, role).as_string()
+            )
+    finally:
+        supervisor.dispose()
+
+    owner_url = make_url(postgres_sync_url).set(username="owner_stack_payment", password=password)
+    owner = create_engine(owner_url)
+    try:
+        install_owner_schema(owner)
+    finally:
+        owner.dispose()
+    return owner_url.set(drivername="postgresql+asyncpg").render_as_string(hide_password=False)
 
 
 @pytest.fixture(scope="session")
