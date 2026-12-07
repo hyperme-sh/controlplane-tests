@@ -42,3 +42,10 @@ in a separate Python process against disposable PostgreSQL, using the
 default owner chains. The fixture then uses ACL's shared-schema installer
 for the event inbox and outbox and applies the packaged Marketplace and AI
 accounting migrations. Service tests continue to import installed packages.
+
+The Payment test provisions its own schema with a nonprivileged login. The
+fixture checks out the Payment tag recorded in `uv.lock` and verifies its
+resolved commit. It stages the same owner migration CLI and baseline that
+Payment includes in its runtime image alongside a temporary copy of the
+installed Payment package. It runs the CLI with the fixture login in a separate
+process. CI uses its existing read-only Git access for the Payment checkout.
