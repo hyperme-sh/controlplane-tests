@@ -222,6 +222,19 @@ async def test_user_created_acl_policy_and_payment_upgrades_tenant(
                         headers={"stripe-signature": "test_sig"},
                     )
                     assert wr.status_code == 200, wr.text
+                    invoice_id = uuid.UUID(wr.json()["billing_record_id"])
+
+            # Query as Payment's restricted login with no tenant predicate so
+            # the database policy itself must hide the same invoice.
+            with pay_app.state.sync_engine.begin() as connection:
+                set_tenant = text("SELECT set_config('app.current_tenant_id', :tenant, true)")
+                invoice = text("SELECT id FROM billing_records WHERE id = :id")
+                connection.execute(set_tenant, {"tenant": str(ta)})
+                assert connection.scalar(invoice, {"id": invoice_id}) == invoice_id
+                connection.execute(set_tenant, {"tenant": str(uuid.uuid4())})
+                assert connection.scalar(invoice, {"id": invoice_id}) is None
+                connection.execute(set_tenant, {"tenant": ""})
+                assert connection.scalar(invoice, {"id": invoice_id}) is None
 
             await user_app.state.event_consumer.receive(
                 *published_event(pay_app.state.sync_engine, ta, PAYMENT_SUCCEEDED_V3)

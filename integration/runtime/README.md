@@ -13,9 +13,12 @@ uses no deployed database, Keycloak, Azure, or payment-provider credential.
 The collected cases cover:
 
 - user creation producing an ACL policy, and a paid invoice upgrading its tenant
+  while Payment's restricted database role isolates the invoice from other
+  tenant scopes
 - a free listing purchase producing entitlement and metered inference
 - shared event wire contracts on the PostgreSQL outbox path
 - one marketplace setting read by the pinned consumers
+- shared Listing compatibility with and without the optional SKU field
 - migrated PostgreSQL connectivity, the tenant GUC, a raw event-store round
   trip, and mocked HTTP
 

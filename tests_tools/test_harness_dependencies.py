@@ -31,3 +31,11 @@ def test_harness_resolved_lock_has_no_redis_dependency():
     for path in INTEGRATION_ROOT.rglob("uv.lock"):
         packages = tomllib.loads(path.read_text(encoding="utf-8"))["package"]
         assert all(package["name"] != "redis" for package in packages), path
+
+
+def test_owner_stack_uses_no_dependency_overrides():
+    runtime = INTEGRATION_ROOT / "runtime"
+    project = tomllib.loads((runtime / "pyproject.toml").read_text(encoding="utf-8"))
+    lock = tomllib.loads((runtime / "uv.lock").read_text(encoding="utf-8"))
+    assert not project["tool"]["uv"].get("override-dependencies")
+    assert not lock.get("manifest", {}).get("overrides")
