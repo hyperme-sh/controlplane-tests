@@ -1,0 +1,80 @@
+schema_version = 1
+application = "hypermesh"
+environment = "test"
+release_classes = ["minor", "major"]
+registration_issue = "FyberLabs/infra#1968"
+
+[required_inputs]
+service_artifacts = [
+    "owner", "baseline_version", "baseline_revision", "baseline_artifact_digest",
+    "candidate_version", "candidate_revision", "candidate_artifact_digest",
+]
+client_artifacts = ["owner", "platform", "baseline_version", "candidate_version", "sdk_version", "protocol_version"]
+owner_migrations = ["owner", "source_revision", "lock_digest", "baseline_schema_head", "expanded_schema_head", "migration_order"]
+fixture_bindings = ["owner", "suite_id", "fixture_id", "fixture_schema_version"]
+case_results = ["case", "phase", "status", "run_url", "observed_revisions"]
+
+[scenarios]
+cutover = ["baseline", "cutover"]
+interrupted_rollout = ["baseline", "interrupted_rollout"]
+rollback = ["baseline", "cutover", "code_rollback"]
+forward_repair = ["baseline", "interrupted_rollout", "forward_repair"]
+
+[[journeys]]
+id = "identity_and_org_startup"
+owner_suites = ["startup-identity", "startup-consumers"]
+
+[[journeys]]
+id = "edge_route_compatibility"
+owner_suites = ["controlplane-edge-installed", "gateway-test"]
+prerequisites = ["hyperme-sh/controlplane-edge#76"]
+
+[[journeys]]
+id = "portal_renter"
+owner_suites = ["startup-portal-browser", "portal-browser", "plane-renter-contract"]
+prerequisites = ["hyperme-sh/controlplane-portal#200"]
+
+[[journeys]]
+id = "late_client_and_protocol_compatibility"
+owner_suites = ["sdk-consumers", "controlplane-models-installed"]
+prerequisites = ["FyberLabs/infra#1966"]
+
+[[journeys]]
+id = "plane_gateway_ticket_compatibility"
+owner_suites = ["plane-renter-contract", "gateway-test"]
+required_pairings = [
+    ["baseline_plane", "baseline_gateway"],
+    ["baseline_plane", "candidate_gateway"],
+    ["candidate_plane", "baseline_gateway"],
+    ["candidate_plane", "candidate_gateway"],
+]
+
+[[journeys]]
+id = "dispatch_and_lease_recovery"
+owner_suites = ["plane-renter-contract", "gateway-test"]
+prerequisites = ["hyperme-sh/orchestrator#29"]
+
+[[journeys]]
+id = "safe_accounting_and_inference"
+owner_suites = ["owner-stack", "payment-accounting-http", "ai-accounting"]
+prerequisites = ["hyperme-sh/ai-service#41"]
+
+[[journeys]]
+id = "metering_and_archive_replay"
+owner_suites = ["aiuditor-installed"]
+prerequisites = ["hyperme-sh/aiuditor#101"]
+
+[[journeys]]
+id = "event_delivery_and_replay"
+owner_suites = ["events-postgres", "p5-owner-recovery"]
+prerequisites = ["hyperme-sh/controlplane-events#57"]
+
+[[journeys]]
+id = "authority_decision_compatibility"
+owner_suites = ["hypermesh-contract-authority-installed"]
+prerequisites = ["hyperme-sh/contract-authority#10"]
+
+[[journeys]]
+id = "owner_schema_version_skew"
+owner_suites = ["controlplane-db-installed", "schema-auth", "schema-payment"]
+prerequisites = ["hyperme-sh/controlplane-db#61"]

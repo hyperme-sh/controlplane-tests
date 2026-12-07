@@ -11,6 +11,9 @@ explicit locked bundle of installed service packages. See
 [runtime/README.md](runtime/README.md) for the pin set and the cases that
 execute.
 
+The [Hypermesh cutover rehearsal plan](cutover/README.md) defines the minor and
+major release harness inputs and links the owner CI cases available to compose.
+
 ## Ticket key contract
 
 Package CI renders the [ticket key Compose fixture](../tests_tools/fixtures/ticket-keys/compose.yaml)
