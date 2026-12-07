@@ -2,9 +2,8 @@
 
 Compose loads the repo-root ``.env`` for ``${VAR}`` interpolation only. A name
 that infra writes there but no service declares in ``environment:`` never
-reaches the container. That is how ``HYPERMESH_TICKET_HMAC_KEY`` went missing:
-provisioned from Key Vault, dropped at the container boundary, and surfaced as
-``409 instance not ready`` on every chat instead of a config error.
+reaches the container. Ticket key custody is covered in
+``tests_tools/test_ticket_key_overlay.py``.
 """
 
 from __future__ import annotations
@@ -19,10 +18,8 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 VM_OVERLAY = REPO_ROOT / "docker-compose.vm.yaml"
 ENV_EXAMPLE = REPO_ROOT / ".env.vm.example"
 
-# Credential -> services that must receive it. Signing keys are symmetric, so
-# both the signer and the verifier need the same value.
+# Credential -> services that must receive it.
 REQUIRED_BY_SERVICE: dict[str, tuple[str, ...]] = {
-    "HYPERMESH_TICKET_HMAC_KEY": ("hypermesh-service", "hypermesh-gateway"),
     "HYPERMESH_GATEWAY_SERVICE_SECRET": ("hypermesh-service", "hypermesh-gateway"),
     "TURN_AUTH_SECRET": ("turn-service",),
 }
