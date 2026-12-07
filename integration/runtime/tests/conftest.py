@@ -11,7 +11,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
-from db_bootstrap import install_service_schema, upgrade_database
+from db_bootstrap import install_payment_schema, install_service_schema, upgrade_database
 
 def normalize_sync_sqlalchemy_url(url):
     return url.replace("+asyncpg", "+psycopg").replace("+psycopg2", "+psycopg")
@@ -51,8 +51,6 @@ def migrated_postgres(postgres_sync_url: str) -> str:
 
 @pytest.fixture(scope="session")
 def payment_db_async_url(postgres_sync_url: str) -> str:
-    from payment_service.migrate import install_owner_schema
-
     role = sql.Identifier("owner_stack_payment")
     password = token_hex(24)
     supervisor = create_engine(postgres_sync_url)
@@ -73,11 +71,7 @@ def payment_db_async_url(postgres_sync_url: str) -> str:
         supervisor.dispose()
 
     owner_url = make_url(postgres_sync_url).set(username="owner_stack_payment", password=password)
-    owner = create_engine(owner_url)
-    try:
-        install_owner_schema(owner)
-    finally:
-        owner.dispose()
+    install_payment_schema(owner_url.render_as_string(hide_password=False))
     return owner_url.set(drivername="postgresql+asyncpg").render_as_string(hide_password=False)
 
 
