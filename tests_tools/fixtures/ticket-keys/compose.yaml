@@ -1,0 +1,22 @@
+# Rendered by the CI contract test. No service images are run or pulled.
+x-gateway: &gateway
+  image: ticket-contract-fixture:1
+  pull_policy: never
+  environment:
+    HYPERMESH_TICKET_ED25519_PUBLIC_KEY: ${HYPERMESH_TICKET_ED25519_PUBLIC_KEY:?gateway ticket verifier required}
+
+services:
+  plane:
+    image: ticket-contract-fixture:1
+    pull_policy: never
+    environment:
+      HYPERMESH_TICKET_ED25519_PRIVATE_KEY_FILE: /run/secrets/ticket-signing-key
+    secrets:
+      - source: ticket-signing-key
+        target: /run/secrets/ticket-signing-key
+  gateway-a: *gateway
+  gateway-b: *gateway
+
+secrets:
+  ticket-signing-key:
+    file: ${PLANE_TICKET_SIGNING_KEY_FILE:?Plane ticket signer required}
