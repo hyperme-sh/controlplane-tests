@@ -86,7 +86,7 @@ collecting the cross-service suite.
 | `test_owner_startup_ahead.py` | [DB history qualification][DB histories] carries these startup cases, and the DB PR contract command also selects the module. |
 | `test_phase15_event_payloads.py` | [Events package CI][Events projection] owns the wire shapes. Marketplace and AI paths also publish envelopes in owner-stack. The archived budget-depleted and individual payload round trips still need comparison against Events. |
 | `test_phase_b_assembly.py` | Infra's [operator smoke tests] carry current lease and operator checks. Reconcile the old multi-run assembly and input refusal cases before retiring. |
-| `test_phase_b_evidence.py` | Infra owns the operator smoke and its result handling. Preserve the old gate cases until the active policy checks have been matched. [Operator smoke tests] |
+| Phase B multi-run result gate | Infra owns the operator smoke and its result handling. Preserve the old gate cases until the active policy checks have been matched. [Operator smoke tests] |
 | `test_phase_b_native_controls.py` | Infra owns live smoke controls. Preserve the native refusal assertions until the current policy checks have been matched. [Operator smoke tests] |
 | `test_phase_b_sandbox_outcomes.py` | Payment owns sandbox and settlement behavior. Preserve the archive until its qualifying outcome checks have been mapped to the current owner cases. [Payment integration][Payment integration] |
 | `test_platform_payment_store_wheel.py` | DB and Payment own persistence and packaging. The standalone historical Store wheel assertions have no verified current run. |
