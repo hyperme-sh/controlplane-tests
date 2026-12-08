@@ -12,6 +12,9 @@ issues.
 
 ## Version, tag and release authority
 
+Never add checked-in per-file hash contracts or packaged-file sha256 manifests
+for releases. A version tag identifies a release; digests only verify it.
+
 The owner has not authorized the services' 0.24.0 release. Service packages
 retain their recorded pre-0.24.0 versions. Host and visor have a separate release
 cycle. No agent may advance package versions or release lines without the
