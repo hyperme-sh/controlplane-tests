@@ -212,7 +212,7 @@ line `0.2`. Main builds store the validated wheel and sdist as Actions
 artifacts. Stable publication is a `vMAJOR.MINOR.PATCH` tag that passes
 admission and publishes that artifact. The immutable GitHub release
 [v0.24.0](https://github.com/hyperme-sh/controlplane-tests/releases/tag/v0.24.0)
-remains the accepted baseline recorded under `releases/accepted`. Channel
+identifies the accepted baseline. Channel
 details are in [docs/releasing.md](docs/releasing.md). Compatibility rules are
 in [docs/release-policy.md](docs/release-policy.md).
 
