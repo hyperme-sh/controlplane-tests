@@ -1,9 +1,10 @@
 # Only qualified wheel bytes and hashed registry requirements enter this context.
 FROM python:3.15-slim-bookworm AS build
 WORKDIR /build
-RUN pip install --no-cache-dir uv==0.11.26
+COPY requirements-uv-bootstrap.txt ./
+RUN pip install --no-cache-dir --only-binary :all: --require-hashes -r requirements-uv-bootstrap.txt
 COPY requirements.txt ./
-RUN uv venv /opt/tests && uv pip sync --python /opt/tests/bin/python --require-hashes requirements.txt
+RUN uv venv /opt/tests && uv pip sync --python /opt/tests/bin/python --no-build --require-hashes requirements.txt
 COPY *.whl ./
 RUN uv pip install --python /opt/tests/bin/python --no-deps ./*.whl && uv pip check --python /opt/tests/bin/python
 COPY licenses/ ./licenses/

@@ -21,6 +21,7 @@ def prepare(distribution, output):
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     shutil.copyfile(wheel, output / wheel.name)
     shutil.copyfile(ROOT / 'deploy/Dockerfile.runtime', output / 'Dockerfile')
+    shutil.copyfile(ROOT / 'deploy/requirements-uv-bootstrap.txt', output / 'requirements-uv-bootstrap.txt')
     (output / 'requirements.txt').write_text(requirements)
     for name in ('LICENSE', 'NOTICE'):
         shutil.copyfile(ROOT / name, output / name)

@@ -31,7 +31,7 @@ jobs:
           fetch-depth: 2
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
-          version: '0.11.26'
+          version: '0.13.4'
           python-version: '3.13'
           enable-cache: false
       - name: Validate shared fixture package
