@@ -6,7 +6,9 @@ unset PYTHONPATH UV_NO_SYNC
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 uv lock --check
-uv sync --frozen --no-build
+uv sync --frozen --no-build --no-install-project
+# Install this checkout explicitly after the locked dependency sync.
+uv pip install --python "${UV_PROJECT_ENVIRONMENT:-.venv}/bin/python" --no-deps --editable .
 uv run --no-sync pytest --junitxml="$scratch/source.xml"
 uv run --no-sync pytest -q tests_tools
 uv build --out-dir "$scratch/dist"

@@ -3,12 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/../integration/runtime"
 unset PYTHONPATH UV_NO_SYNC SKIP_TESTCONTAINERS
 docker info >/dev/null
-uv sync --frozen --no-build --python 3.13
+uv sync --frozen --python 3.13
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 # All runtime dependencies are immutable installed distributions, not a sibling checkout.
 status=0
-uv run --no-sync pytest -q --junitxml="$scratch/owner-integration.xml" || status=$?
+uv run --frozen pytest -q --junitxml="$scratch/owner-integration.xml" || status=$?
 if [[ -n "${TEST_EVIDENCE_DIR:-}" && -s "$scratch/owner-integration.xml" ]]; then
   mkdir -p "$TEST_EVIDENCE_DIR"
   cp "$scratch/owner-integration.xml" "$TEST_EVIDENCE_DIR/"
