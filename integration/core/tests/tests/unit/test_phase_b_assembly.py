@@ -96,7 +96,7 @@ def test_collector_records_assemble_into_complete_canonical_bundle(packet):
         provenance["manifest_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
     )
     assert {p: p.read_bytes() for p in before} == before
-    assert assembly.assemble(path) == assembly.assemble(path)
+    assert assembly.assemble(path) == {**original, "assembly_provenance": provenance}
 
 
 @pytest.mark.parametrize(

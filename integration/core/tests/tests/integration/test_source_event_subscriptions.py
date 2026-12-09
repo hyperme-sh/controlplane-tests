@@ -407,6 +407,7 @@ def test_concurrent_index_preflight_allows_publishers_and_is_required_for_existi
         engine = create_engine(url)
         entered, errors = threading.Event(), []
         worker_pid = []
+        exit_codes = []
 
         def prepare():
             try:
@@ -415,7 +416,7 @@ def test_concurrent_index_preflight_allows_publishers_and_is_required_for_existi
                 monkeypatch.setattr(
                     "sys.argv", ["migrations", "prepare-event-source-index"]
                 )
-                assert migrations.main() == 0
+                exit_codes.append(migrations.main())
             except Exception as exc:
                 errors.append(exc)
 
@@ -464,6 +465,7 @@ def test_concurrent_index_preflight_allows_publishers_and_is_required_for_existi
             tx.commit()
             thread.join(10)
             assert not thread.is_alive() and not errors
+            assert exit_codes == [0]
             # The preflight did not accidentally run the schema upgrade.
             assert migrations.current_heads(url)["events"] == "events_0053_baseline"
             migrations.upgrade(url, chains=["events"])
