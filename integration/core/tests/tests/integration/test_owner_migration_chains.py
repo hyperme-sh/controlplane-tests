@@ -42,7 +42,7 @@ def execute(url, sql):
 
 @pytest.fixture(scope='module')
 def databases():
-    with PostgresContainer('postgres:16-alpine', username='migration', password='local-test-only', dbname='source') as pg:
+    with PostgresContainer('postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428', username='migration', password='local-test-only', dbname='source') as pg:
         url = normalize_sync_sqlalchemy_url(pg.get_connection_url())
         execute(url, 'CREATE ROLE controlplane; CREATE ROLE controlplane_app NOBYPASSRLS')
         run_alembic_upgrade(url)
@@ -618,7 +618,7 @@ def assert_source_subscription_delta(before, after):
 def test_payout_subject_forward_migration_preserves_receipt_and_refuses_lossy_downgrade():
     from sqlalchemy.exc import IntegrityError
 
-    with PostgresContainer("postgres:16-alpine") as pg:
+    with PostgresContainer("postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428") as pg:
         url = normalize_sync_sqlalchemy_url(pg.get_connection_url())
         migrations.upgrade(url, baseline_only=True)
         engine = create_engine(url)

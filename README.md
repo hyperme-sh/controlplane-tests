@@ -132,7 +132,7 @@ to a disposable server before HTTP tests run.
   on `main`. Its GitHub App token may read `controlplane-tests`, and
   `scripts/check-package.sh` syncs the dev pin before pytest.
   `core/user-service/tests/conftest.py` calls `normalize_sync_sqlalchemy_url`
-  on a Testcontainers `postgres:16-alpine` URL, then
+  on a Testcontainers `postgres:17.12-alpine` URL, then
   `controlplane_db.migrations.upgrade` for the `platform` and `events` chains.
   The HTTP client then calls user, tenant, host-association, and
   account-closure routes on that database. The workflow also starts a
@@ -141,7 +141,7 @@ to a disposable server before HTTP tests run.
   on `main` with `controlplane-tests` on the same read allowlist.
   `tests/integration/conftest.py` sets `SPANOPTICON_TEST_ALEMBIC_INI` to the
   `alembic.ini` inside the installed `controlplane-db` distribution and calls
-  `run_alembic_upgrade` on a Testcontainers PostgreSQL 16 URL before
+  `run_alembic_upgrade` on a Testcontainers PostgreSQL 17.12 URL before
   metered-inference HTTP. That fixture points the upstream model URL at
   `http://test-llm.invalid/v1`.
 - **payment-service.** `.github/workflows/package.yml` allowlists
@@ -155,7 +155,7 @@ to a disposable server before HTTP tests run.
 This repository checks the helpers themselves in
 `.github/workflows/package.yml` (push to `main`, and manual dispatch) and
 `.github/workflows/consumer-qualification.yml` (pull requests). Both start
-PostgreSQL 17 (`postgres:17` in the workflow), export
+PostgreSQL 17.12 (`postgres:17.12@sha256:…` in the workflow), export
 `TEST_DATABASE_URL` as
 `postgresql+psycopg://postgres:package-test-only@127.0.0.1:<port>/postgres`,
 and run `bash scripts/check-package.sh` with uv 0.11.26 and Python 3.13.

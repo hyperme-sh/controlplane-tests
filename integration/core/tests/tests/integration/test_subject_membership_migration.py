@@ -13,7 +13,7 @@ pytestmark = pytest.mark.integration
 
 
 def test_subject_uniqueness_is_per_membership_scope():
-    with PostgresContainer("postgres:16-alpine") as pg:
+    with PostgresContainer("postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428") as pg:
         url = normalize_sync_sqlalchemy_url(pg.get_connection_url())
         engine = create_engine(url)
         with engine.begin() as db:

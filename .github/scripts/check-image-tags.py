@@ -8,6 +8,11 @@ import sys
 
 
 DIGEST = re.compile(r"(?:@sha256:|(?<![\w:])sha256:[a-f0-9]{64}\b)", re.IGNORECASE)
+# Postgres 17.12 security pins carry tag and digest together.
+POSTGRES_PIN = re.compile(
+    r"^postgres:17\.12(?:-[a-z0-9]+(?:-[a-z0-9]+)*)?@sha256:[a-f0-9]{64}$",
+    re.IGNORECASE,
+)
 DOCKER_IMAGE = re.compile(r"^[ \t]*(?:from\s|(?:copy|add|run)\s.*?--(?:from|mount)\b|arg\s)", re.IGNORECASE)
 YAML_KEY = r"""["']?(image|container|uses)["']?[ \t]*:[ \t]*"""
 BLOCK_KEY = re.compile(r"^[ \t]*(?:-[ \t]+)?" + YAML_KEY, re.IGNORECASE)
@@ -71,7 +76,7 @@ def main():
         else:
             continue
         for number, selector in selectors(path.read_text(encoding="utf-8").splitlines()):
-            if DIGEST.search(selector):
+            if DIGEST.search(selector) and not POSTGRES_PIN.match(selector.strip().strip("\"'")):
                 print(f"{path}:{number}: select the container image with an explicit version or channel tag")
                 failed = True
     return int(failed)

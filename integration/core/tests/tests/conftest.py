@@ -31,7 +31,7 @@ def require_docker() -> None:
 
 @pytest.fixture(scope="session")
 def postgres_container(require_docker: None):
-    with PostgresContainer("postgres:16-alpine") as pg:
+    with PostgresContainer("postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428") as pg:
         yield pg
 
 
@@ -114,7 +114,7 @@ def migration_templates(require_docker: None):
     database names carry the worker id as well.
     """
     worker = os.environ.get("PYTEST_XDIST_WORKER", "main")
-    with PostgresContainer("postgres:16-alpine") as pg:
+    with PostgresContainer("postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428") as pg:
         templates = MigrationTemplates(pg.get_connection_url(), prefix=f"mt_{worker}")
         engine = create_engine(normalize_sync_sqlalchemy_url(pg.get_connection_url()))
         with engine.connect() as cx:
