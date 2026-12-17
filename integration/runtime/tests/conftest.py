@@ -33,7 +33,10 @@ def require_docker() -> None:
 
 @pytest.fixture(scope="session")
 def postgres_container(require_docker: None):
-    with PostgresContainer("postgres:16.16-alpine3.24", driver="psycopg") as pg:
+    with PostgresContainer(
+        "postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428",
+        driver="psycopg",
+    ) as pg:
         yield pg
 
 

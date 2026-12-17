@@ -24,7 +24,7 @@ The collected cases cover:
 
 Provider interactions use deterministic doubles. PostgreSQL and the packaged
 service code are real. The harness starts PostgreSQL in a disposable container
-using `postgres:16.16-alpine3.24`. The script requires every collected case to pass,
+using `postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428`. The script requires every collected case to pass,
 with no skips.
 
 Control-plane services publish through their PostgreSQL outboxes for delivery
