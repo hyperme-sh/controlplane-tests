@@ -11,10 +11,29 @@ DIGEST = "sha256:" + "a" * 64
 
 def matching_lines(selector, text):
     return [number for number, value in CHECKER[selector](text.splitlines())
-            if CHECKER["DIGEST"].search(value)]
+            if CHECKER["rejected_selector"](value)]
 
 
 class ImageSelectorTests(unittest.TestCase):
+    def test_postgres_security_pins(self):
+        for image in ("postgres:17.12", "postgres:17.12-alpine"):
+            with self.subTest(image=image):
+                self.assertEqual(matching_lines("yaml_selectors", f"image: '{image}@{DIGEST}'"), [])
+
+    def test_digest_exception_requires_complete_postgres_17_12_pin(self):
+        for selector in (
+            f"postgres:17.11@{DIGEST}",
+            f"postgres:17.120@{DIGEST}",
+            f"postgres:17@{DIGEST}",
+            f"postgres@{DIGEST}",
+            f"registry.example/postgres:17.12@{DIGEST}",
+            f"redis:17.12@{DIGEST}",
+            f"postgres:17.12@{DIGEST[:-1]}",
+            f"postgres:17.12@{DIGEST}0",
+        ):
+            with self.subTest(selector=selector):
+                self.assertEqual(matching_lines("yaml_selectors", f"image: {selector}"), [1])
+
     def test_dockerfile_selectors(self):
         lines = [
             "FROM python:3.13-slim-bookworm AS build",

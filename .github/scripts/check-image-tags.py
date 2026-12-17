@@ -61,6 +61,11 @@ def yaml_selectors(lines):
                 yield index + 1, value
 
 
+def rejected_selector(selector):
+    value = selector.strip().strip("\"'")
+    return DIGEST.search(value) is not None and POSTGRES_PIN.fullmatch(value) is None
+
+
 def main():
     files = subprocess.check_output(["git", "ls-files", "-z"], text=True).split("\0")
     failed = False
@@ -76,7 +81,7 @@ def main():
         else:
             continue
         for number, selector in selectors(path.read_text(encoding="utf-8").splitlines()):
-            if DIGEST.search(selector) and not POSTGRES_PIN.match(selector.strip().strip("\"'")):
+            if rejected_selector(selector):
                 print(f"{path}:{number}: select the container image with an explicit version or channel tag")
                 failed = True
     return int(failed)
