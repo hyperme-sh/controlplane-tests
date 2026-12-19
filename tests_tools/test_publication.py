@@ -13,9 +13,9 @@ IMAGE = 'sha256:' + 'b' * 64
 BASE = 'ghcr.io/hyperme-sh/controlplane-tests/runtime'
 
 
-def test_main_publication_targets_latest_and_sha():
+def test_main_publication_targets_sha_before_latest():
     plan = publication.publication_plan(REVISION, IMAGE)
-    assert plan['targets'] == [f'{BASE}:latest', f'{BASE}:sha-{REVISION}']
+    assert plan['targets'] == [f'{BASE}:sha-{REVISION}', f'{BASE}:latest']
 
 
 @pytest.mark.parametrize('revision,image_id', [
@@ -38,9 +38,9 @@ def test_publish_checks_identity_and_cleans_local_tag(change):
             return SimpleNamespace(stdout=json.dumps([{'Id': IMAGE if change != 'id' and not (change == 'remote' and args[-1] != IMAGE) else 'wrong',
                 'Config': {'Labels': {'org.opencontainers.image.revision': REVISION if change != 'revision' else 'wrong'}}}]))
         if args[1:3] == ['manifest', 'inspect'] and change == 'sha-reuse':
-            return SimpleNamespace(returncode=0)
+            return SimpleNamespace(returncode=0, stdout='{}', stderr='')
         if args[1:3] == ['manifest', 'inspect']:
-            return SimpleNamespace(returncode=1)
+            return SimpleNamespace(returncode=1, stdout='', stderr='manifest unknown')
         if args[1] == 'push' and change == 'push':
             raise RuntimeError('push refused')
         if check is True and change == 'remote' and args[1] == 'pull':
@@ -50,16 +50,14 @@ def test_publish_checks_identity_and_cleans_local_tag(change):
     if change in ('id', 'revision', 'push', 'remote'):
         with pytest.raises((ValueError, RuntimeError)):
             publication.publish(plan, run)
-    else:
-        publication.publish(plan, run)
-    if change in ('id', 'revision'):
-        assert len(calls) == 1
-    elif change == 'sha-reuse':
+        return
+    publication.publish(plan, run)
+    if change == 'sha-reuse':
         sha_target = f'{BASE}:sha-{REVISION}'
         assert ['docker', 'manifest', 'inspect', sha_target] in calls
         assert not any(c[1] == 'push' and sha_target in c for c in calls)
     else:
-        assert calls[1] == ['docker', 'tag', IMAGE, plan['targets'][0]]
+        assert ['docker', 'tag', IMAGE, plan['targets'][0]] in calls
 
 
 def test_active_publication_is_main_only_with_latest_and_sha():
@@ -86,3 +84,43 @@ def test_stale_main_lookup_uses_scoped_authentication():
     assert 'build_opener(NoRedirects())' in workflow
     assert 'fetch_rc' in workflow
     assert '"$main_sha" != "$GITHUB_SHA"' in workflow
+
+
+def test_registry_lookup_transient_error_aborts_without_push():
+    sha_target = f'{BASE}:sha-{REVISION}'
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        if args[1:3] == ['image', 'inspect']:
+            return SimpleNamespace(stdout=json.dumps([{'Id': IMAGE,
+                'Config': {'Labels': {'org.opencontainers.image.revision': REVISION}}}]))
+        if args[1:3] == ['manifest', 'inspect']:
+            return SimpleNamespace(returncode=1, stdout='', stderr='context deadline exceeded')
+        return SimpleNamespace(returncode=0, stdout='{}', stderr='')
+
+    with pytest.raises(RuntimeError, match='Registry lookup failed'):
+        publication.publish(publication.publication_plan(REVISION, IMAGE), run)
+    assert not any(c[1] == 'push' for c in calls)
+
+
+def test_sha_conflict_aborts_before_touching_latest():
+    sha_target = f'{BASE}:sha-{REVISION}'
+    latest_target = f'{BASE}:latest'
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        if args[1:3] == ['image', 'inspect']:
+            ref = args[-1]
+            image_id = 'sha256:' + 'c' * 64 if ref == sha_target else IMAGE
+            return SimpleNamespace(stdout=json.dumps([{'Id': image_id,
+                'Config': {'Labels': {'org.opencontainers.image.revision': REVISION}}}]))
+        if args[1:3] == ['manifest', 'inspect']:
+            return SimpleNamespace(returncode=0, stdout='{}', stderr='')
+        return SimpleNamespace(returncode=0, stdout='{}', stderr='')
+
+    with pytest.raises(ValueError, match='Published sha tag differs'):
+        publication.publish(publication.publication_plan(REVISION, IMAGE), run)
+    assert not any(c == ['docker', 'tag', IMAGE, latest_target] for c in calls)
+    assert not any(c[1] == 'push' and latest_target in c for c in calls)

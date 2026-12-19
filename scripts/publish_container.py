@@ -5,6 +5,10 @@ import re
 import subprocess
 
 REGISTRY_IMAGE = 'ghcr.io/hyperme-sh/controlplane-tests/runtime'
+_MANIFEST_ABSENT = re.compile(
+    r'manifest unknown|no such manifest|not found',
+    re.IGNORECASE,
+)
 
 
 def publication_plan(revision, image_id):
@@ -12,7 +16,7 @@ def publication_plan(revision, image_id):
         raise ValueError('Expected full qualified source revision')
     if not re.fullmatch(r'sha256:[0-9a-f]{64}', image_id):
         raise ValueError('Expected qualified local image ID')
-    tags = ['latest', f'sha-{revision}']
+    tags = [f'sha-{revision}', 'latest']
     return {'image_id': image_id, 'revision': revision,
             'targets': [REGISTRY_IMAGE + ':' + tag for tag in tags]}
 
@@ -25,8 +29,15 @@ def _inspect_image(ref, run):
 
 
 def _registry_tag_exists(target, run):
-    return run(['docker', 'manifest', 'inspect', target],
-               capture_output=True, text=True).returncode == 0
+    result = run(['docker', 'manifest', 'inspect', target],
+                 capture_output=True, text=True)
+    if result.returncode == 0:
+        return True
+    detail = '\n'.join(part for part in (result.stderr, result.stdout) if part).strip()
+    if _MANIFEST_ABSENT.search(detail):
+        return False
+    message = detail or f'docker manifest inspect exited {result.returncode}'
+    raise RuntimeError(f'Registry lookup failed for {target}: {message}')
 
 
 def publish(plan, run=subprocess.run):
