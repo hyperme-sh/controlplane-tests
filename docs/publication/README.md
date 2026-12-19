@@ -11,16 +11,16 @@ owner integration tree is not installed in the image and issue #3 remains separa
 Installed dependency legal texts are indexed and verified. Missing texts fail
 preparation. All image layers are scanned for secrets, hosted-only code and
 source-bundle paths; installed owner bytes and legal texts are checked offline.
-No third-party source archives are fetched or bundled. Main publishes only the qualified image to the moving GHCR `:test` channel.
+No third-party source archives are fetched or bundled. Main publishes only the qualified image to GHCR as `:latest` and immutable `:sha-<git-sha>`.
 Write credentials are confined to publication after qualification. Stale main
-builds skip publication; version and production channels remain disabled.
+builds skip publication; environment-channel aliases remain disabled.
 
 Reachable history review covers fetched origin branches, tags and HEAD,
 including bounded archived wheel members, without executing old code. Findings
 remain a review queue, not publication clearance. Deleted/unreachable refs,
 remote LFS data and external archives are outside this scan.
 
-TEST will use a moving channel. Integration/e2e remains nightly. No Actions
+TEST resolves `latest` to the matching semver tag per Infra rules. Integration/e2e remains nightly. No Actions
 uploads, visibility changes or history rewrites are introduced.
 
 ## Retained-image review
