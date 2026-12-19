@@ -35,7 +35,7 @@ uv run --no-sync python scripts/verify_wheel.py "$scratch/rebuilt"
 uv pip install --python "$scratch/venv/bin/python" --no-deps --reinstall "$scratch"/rebuilt/*.whl
 (cd "$scratch" && "$scratch/venv/bin/python" -I -m pytest -c /dev/null tests --junitxml="$scratch/sdist.xml")
 
-# Retain the exact validated bytes for the release channel; never rebuild them.
+# Retain the exact validated bytes for downstream image build; never rebuild them.
 if [[ -n "${RELEASE_ARTIFACT_DIR:-}" ]]; then
   mkdir -p "$RELEASE_ARTIFACT_DIR"
   cp "$scratch/dist"/* "$RELEASE_ARTIFACT_DIR/"

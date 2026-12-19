@@ -197,7 +197,7 @@ owns deployed gateway checks through its `gateway-test` adapter. There is no
 second scheduler in this repository. One central concurrency group cancels the
 previous batch, and Infra reports failed cases and links prior closed issues.
 The archived Panopticon manifest/pinned-peer smoke is superseded by the central
-moving-TEST-channel and service-contract checks.
+`latest`/`sha-*` image tags and service-contract checks.
 Pull requests use the separate package and contract checks.
 
 `tests/test_legacy_library_sync.py` keeps eight cases against the frozen
@@ -208,13 +208,10 @@ workflows use a per-job repository allowlist and the lockfile.
 ## Release and versioning
 
 This checkout's package version is **0.2.0** (`pyproject.toml`), on release
-line `0.2`. Main builds store the validated wheel and sdist as Actions
-artifacts. Stable publication is a `vMAJOR.MINOR.PATCH` tag that passes
-admission and publishes that artifact. The immutable GitHub release
-[v0.24.0](https://github.com/hyperme-sh/controlplane-tests/releases/tag/v0.24.0)
-identifies the accepted baseline. Channel
-details are in [docs/releasing.md](docs/releasing.md). Compatibility rules are
-in [docs/release-policy.md](docs/release-policy.md).
+line `0.2`. Main qualifies the shared fixture package and publishes the
+runtime image (`latest` and `sha-<git-sha>`). Version-line and compatibility
+rules are in [docs/releasing.md](docs/releasing.md) and
+[docs/release-policy.md](docs/release-policy.md).
 
 ## License
 
@@ -225,6 +222,6 @@ own licenses.
 
 CI qualifies the current build. Historical registry image reviews have been retired.
 
-Container builds and CI select images by version or channel tag. CI checks
+Container builds and CI select first-party images by semver or `latest`/`sha-*` tags. CI checks
 Dockerfiles, Compose files, and workflow image declarations for digest selectors.
 A resolved digest may be recorded as provenance.

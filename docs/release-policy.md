@@ -6,8 +6,7 @@ Patch versions advance independently and preserve the accepted package contract.
 
 Use a version tag to identify a release and the whole-artifact digest to verify
 its bytes. Package CI checks the current source, wheel and wheel rebuilt from
-the source distribution. Preserve immutable published artifacts. See [Releasing](releasing.md) for the current
-publication channels.
+the source distribution. Preserve immutable published artifacts. See [Releasing](releasing.md) for container tags on main.
 
 Spanopticon consumes published component artifacts in its own [release and
 qualification flow](https://github.com/hyperme-sh/spanopticon/blob/main/docs/releases.md).
